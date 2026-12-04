@@ -55,7 +55,7 @@ def export_dashboard(f: pd.DataFrame, events: pd.DataFrame, al: pd.DataFrame,
                                __import__("adsb_guard.geo", fromlist=["RECEIVERS"]).RECEIVERS],
                  "reasons": REASON_BITS,
                  "reason_text": {c: d for c, d, *_ in RULES} | {
-                     "ML_ANOMALY": "Isolation Forest flags this message as unlike normal traffic"}},
+                     "ML_ANOMALY": "The anomaly model (Local Outlier Factor) finds this aircraft's recent behaviour unlike normal traffic"}},
         "callsigns": callsigns,
         "frame_fields": ["t", "key", "lat", "lon", "alt_ft", "gs_kt", "track", "trust",
                          "reasons", "event_id"],
