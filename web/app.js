@@ -219,7 +219,7 @@
   }
 
   // ---------- results & method pages ----------
-  function pct(x) { return `${Math.round(x * 100)}%`; }
+  function pct(x) { const v = Math.round(x * 1000) / 10; return `${v}%`; }
   function buildResults() {
     const b = state.data.benchmark;
     if (b) {
