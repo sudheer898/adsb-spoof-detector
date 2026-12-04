@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ADS-B Guard · Spoofing detection dashboard</title>
+  <meta name="description" content="Live trust scoring of ADS-B aircraft positions: physics rules, multi-receiver radio checks and an unsupervised anomaly model.">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" class="logo" aria-hidden="true"><path d="M12 2l2.2 7.3H22l-6.3 4.6 2.4 7.4L12 16.8 5.9 21.3l2.4-7.4L2 9.3h7.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    <div>
+      <h1>ADS-B Guard</h1>
+      <p>Trust scoring for aircraft positions</p>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-view="live" role="tab">Live</button>
+    <button class="tab" data-view="results" role="tab">Results</button>
+    <button class="tab" data-view="method" role="tab">Method</button>
+  </nav>
+  <div class="sim-tag" title="All traffic and attacks in this demo are simulated">Simulated scenario · attacks are simulated</div>
+</header>
+
+<main>
+  <!-- LIVE -->
+  <section id="view-live" class="view active">
+    <aside class="panel fleet">
+      <div class="panel-head">
+        <h2>Fleet <span id="fleet-count" class="muted"></span></h2>
+        <div class="seg" role="group">
+          <button class="seg-btn active" data-filter="all">All</button>
+          <button class="seg-btn" data-filter="risk">At risk</button>
+        </div>
+      </div>
+      <ol id="fleet" class="fleet-list"></ol>
+    </aside>
+
+    <div class="map-wrap">
+      <div id="map"></div>
+      <div class="legend">
+        <span><i class="dot ok"></i>Trusted ≥ 70</span>
+        <span><i class="dot warn"></i>Suspect 40–70</span>
+        <span><i class="dot bad"></i>Untrusted &lt; 40</span>
+        <span><i class="tri"></i>Receiver</span>
+      </div>
+      <div class="kpis-mini" id="kpis-mini"></div>
+    </div>
+
+    <aside class="panel side">
+      <div class="panel-head"><h2>Alerts <span id="alert-count" class="muted"></span></h2></div>
+      <ol id="alerts" class="alert-list"></ol>
+      <div class="panel-head"><h2>Selected aircraft</h2></div>
+      <div id="detail" class="detail empty">Click an aircraft on the map or in the list.</div>
+    </aside>
+
+    <footer class="player">
+      <button id="play" class="btn" aria-label="Play">▶</button>
+      <div class="seg" role="group" aria-label="Playback speed">
+        <button class="seg-btn" data-speed="1">1×</button>
+        <button class="seg-btn active" data-speed="5">5×</button>
+        <button class="seg-btn" data-speed="20">20×</button>
+      </div>
+      <input id="scrub" type="range" min="0" value="0" aria-label="Time">
+      <span id="clock" class="clock">00:00</span>
+      <label class="toggle"><input type="checkbox" id="truth"> Show ground truth</label>
+    </footer>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="view-results" class="view">
+    <div class="page">
+      <h2>How well does it work?</h2>
+      <p class="lead">Evaluated on <b>10 unseen test scenarios</b> (30 aircraft, 10 minutes and 9 attacks each).
+        The anomaly model never saw an attack during training, and its settings were tuned on separate validation scenarios.</p>
+      <div class="kpis" id="kpis"></div>
+      <h3>Rules vs ML vs fused</h3>
+      <div class="table-wrap"><table id="cmp"></table></div>
+      <h3>By attack type <span class="muted">(detection rate · median time to detect)</span></h3>
+      <div class="table-wrap"><table id="by-attack"></table></div>
+      <p class="note">The key result: a <b>subtle drift</b> (≈29 kt) stays under every rule threshold. The rules only notice it when the
+        position snaps back at the end, about 2.5 minutes in. The anomaly model watches each aircraft's
+        <i>persistent</i> behaviour and flags it in about 20 seconds. The price is a small number of extra false alerts.</p>
+      <h3>This replay's attacks</h3>
+      <div class="table-wrap"><table id="events"></table></div>
+    </div>
+  </section>
+
+  <!-- METHOD -->
+  <section id="view-method" class="view">
+    <div class="page">
+      <h2>Method</h2>
+      <p class="lead">ADS-B is the radio broadcast in which aircraft announce their identity, position and speed about once a second.
+        It has <b>no authentication</b>, so anyone with a cheap software radio can inject fake aircraft or falsify real ones.
+        This project asks a simple question about every message: <i>could a real aircraft, at the position it claims, have produced this?</i></p>
+      <ol class="steps">
+        <li><b>Simulate</b> realistic traffic over Paris, heard by three ground receivers (Paris, Reims and Orléans), with real-world noise: dropouts, fading and differences in transmitter power.</li>
+        <li><b>Attack</b> it with seven techniques: ground and drone ghosts, a teleport, a drift, a subtle drift, an altitude spoof and a duplicate identity.</li>
+        <li><b>Extract features</b>: kinematic residuals, the signal-strength pattern across receivers, missing receivers and duplicate identities.</li>
+        <li><b>Score</b> each message with physics/radio rules and an unsupervised <b>Local Outlier Factor</b> model.</li>
+        <li><b>Fuse</b> both into a per-aircraft <b>trust score</b> (0–100). It drains on bad messages and recovers at +2 points per second.
+          An alert opens after 3 s below 40.</li>
+      </ol>
+      <h3>Rules</h3>
+      <div class="table-wrap"><table id="rules"></table></div>
+      <h3>Why three receivers?</h3>
+      <p>A spoofer's radio is in one place. It can set its power so that one receiver hears a believable signal strength,
+        but it cannot make the <i>pattern</i> of strengths across three receivers match the position it claims.
+        It also cannot be heard by receivers that are out of its line of sight. Those two physical facts catch every ghost aircraft in the demo.</p>
+      <h3>Limitations</h3>
+      <ul>
+        <li>The traffic is simulated. The next step is a replay of real recorded traffic (for example, OpenSky state vectors).</li>
+        <li>The radio model is free-space path loss with Gaussian fading. Real terrain and multipath are messier.</li>
+        <li>A drone ghost is missed about 1 time in 10 when its geometry happens to fit. Time-difference-of-arrival (multilateration) would close that gap.</li>
+        <li>The fused detector has about 0.3 false alerts per 10-minute scenario, against 0 for rules only.</li>
+      </ul>
+      <p class="muted">Code, tests and full documentation: <a href="https://github.com/sudheer898/adsb-spoof-detector">github.com/sudheer898/adsb-spoof-detector</a></p>
+    </div>
+  </section>
+</main>
+
+<div id="loading" class="loading">Loading scenario…</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+{
+  "fused": {
+    "scenarios": 10,
+    "event_recall": 0.989,
+    "false_alerts_per_scenario": 0.3,
+    "median_time_to_detect_s": 12.5,
+    "message_precision": 0.979,
+    "message_recall": 0.889,
+    "message_f1": 0.931,
+    "detection_rate_by_attack": {
+      "altitude": 1.0,
+      "drift": 1.0,
+      "duplicate_icao": 1.0,
+      "ghost_drone": 0.9,
+      "ghost_ground": 1.0,
+      "subtle_drift": 1.0,
+      "teleport": 1.0
+    },
+    "median_ttd_by_attack_s": {
+      "altitude": 11.0,
+      "drift": 13.0,
+      "duplicate_icao": 4.0,
+      "ghost_drone": 14.0,
+      "ghost_ground": 19.0,
+      "subtle_drift": 19.5,
+      "teleport": 5.0
+    }
+  },
+  "ml": {
+    "scenarios": 10,
+    "event_recall": 0.867,
+    "false_alerts_per_scenario": 0.4,
+    "median_time_to_detect_s": 19.0,
+    "message_precision": 0.977,
+    "message_recall": 0.813,
+    "message_f1": 0.887,
+    "detection_rate_by_attack": {
+      "altitude": 1.0,
+      "drift": 1.0,
+      "duplicate_icao": 1.0,
+      "ghost_drone": 0.9,
+      "ghost_ground": 1.0,
+      "subtle_drift": 1.0,
+      "teleport": 0.45
+    },
+    "median_ttd_by_attack_s": {
+      "altitude": 15.5,
+      "drift": 18.0,
+      "duplicate_icao": 10.5,
+      "ghost_drone": 22.0,
+      "ghost_ground": 23.0,
+      "subtle_drift": 19.5,
+      "teleport": 15.0
+    }
+  },
+  "rules": {
+    "scenarios": 10,
+    "event_recall": 0.978,
+    "false_alerts_per_scenario": 0.0,
+    "median_time_to_detect_s": 13.5,
+    "message_precision": 1.0,
+    "message_recall": 0.764,
+    "message_f1": 0.864,
+    "detection_rate_by_attack": {
+      "altitude": 1.0,
+      "drift": 1.0,
+      "duplicate_icao": 1.0,
+      "ghost_drone": 0.9,
+      "ghost_ground": 1.0,
+      "subtle_drift": 1.0,
+      "teleport": 0.95
+    },
+    "median_ttd_by_attack_s": {
+      "altitude": 12.0,
+      "drift": 14.0,
+      "duplicate_icao": 4.0,
+      "ghost_drone": 14.0,
+      "ghost_ground": 20.0,
+      "subtle_drift": 155.0,
+      "teleport": 5.0
+    }
+  }
+}

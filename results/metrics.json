@@ -1,0 +1,118 @@
+{
+  "messages": 16778,
+  "aircraft": 33,
+  "attack_events": 9,
+  "events_detected": 9,
+  "event_recall": 1.0,
+  "median_time_to_detect_s": 11.0,
+  "false_alerts": 0,
+  "message_level": {
+    "precision": 0.997,
+    "recall": 0.915,
+    "f1": 0.954,
+    "tp": 960,
+    "fp": 3,
+    "fn": 89
+  },
+  "per_event": [
+    {
+      "event_id": 0,
+      "attack": "ghost_ground",
+      "icao": "397F93",
+      "callsign": "RYR1377",
+      "t_start": 40,
+      "t_end": 190,
+      "detected": true,
+      "time_to_detect_s": 19,
+      "reasons": "MISSING_RECEIVER,ML_ANOMALY"
+    },
+    {
+      "event_id": 1,
+      "attack": "teleport",
+      "icao": "38EB4D",
+      "callsign": "VLG1199",
+      "t_start": 90,
+      "t_end": 150,
+      "detected": true,
+      "time_to_detect_s": 5,
+      "reasons": "IMPOSSIBLE_SPEED,ML_ANOMALY,RSSI_PATTERN,VELOCITY_MISMATCH"
+    },
+    {
+      "event_id": 2,
+      "attack": "ghost_drone",
+      "icao": "3AB55D",
+      "callsign": "TVF3465",
+      "t_start": 150,
+      "t_end": 330,
+      "detected": true,
+      "time_to_detect_s": 11,
+      "reasons": "ML_ANOMALY,POWER_SHIFT,RSSI_PATTERN"
+    },
+    {
+      "event_id": 3,
+      "attack": "drift",
+      "icao": "39B31F",
+      "callsign": "BAW4375",
+      "t_start": 220,
+      "t_end": 340,
+      "detected": true,
+      "time_to_detect_s": 12,
+      "reasons": "IMPOSSIBLE_SPEED,ML_ANOMALY,VELOCITY_MISMATCH"
+    },
+    {
+      "event_id": 4,
+      "attack": "altitude",
+      "icao": "3A7B85",
+      "callsign": "DLH2924",
+      "t_start": 300,
+      "t_end": 390,
+      "detected": true,
+      "time_to_detect_s": 11,
+      "reasons": "ML_ANOMALY,VRATE_MISMATCH"
+    },
+    {
+      "event_id": 5,
+      "attack": "duplicate_icao",
+      "icao": "3BB58D",
+      "callsign": "IBE7822",
+      "t_start": 360,
+      "t_end": 480,
+      "detected": true,
+      "time_to_detect_s": 4,
+      "reasons": "DUPLICATE_ICAO,IMPOSSIBLE_SPEED,ML_ANOMALY,POWER_SHIFT,RSSI_PATTERN,VELOCITY_MISMATCH,VRATE_MISMATCH"
+    },
+    {
+      "event_id": 6,
+      "attack": "ghost_ground",
+      "icao": "38403A",
+      "callsign": "BAW4035",
+      "t_start": 430,
+      "t_end": 570,
+      "detected": true,
+      "time_to_detect_s": 18,
+      "reasons": "MISSING_RECEIVER,ML_ANOMALY"
+    },
+    {
+      "event_id": 7,
+      "attack": "subtle_drift",
+      "icao": "388BF8",
+      "callsign": "SWR6415",
+      "t_start": 120,
+      "t_end": 270,
+      "detected": true,
+      "time_to_detect_s": 19,
+      "reasons": "IMPOSSIBLE_SPEED,ML_ANOMALY,VELOCITY_MISMATCH"
+    },
+    {
+      "event_id": 8,
+      "attack": "teleport",
+      "icao": "3ADCF7",
+      "callsign": "RYR3017",
+      "t_start": 480,
+      "t_end": 530,
+      "detected": true,
+      "time_to_detect_s": 5,
+      "reasons": "IMPOSSIBLE_SPEED,ML_ANOMALY,VELOCITY_MISMATCH"
+    }
+  ]
+}
