@@ -39,9 +39,13 @@
   let map;
   function initMap() {
     map = L.map("map", { zoomControl: true, attributionControl: true }).setView([48.85, 2.6], 7);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-      maxZoom: 12, subdomains: "abcd",
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>',
+    // Esri dark-grey basemap: free to use with attribution, no API key needed.
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 16,
+      attribution: "Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors",
+    }).addTo(map);
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 16, opacity: 0.7,
     }).addTo(map);
     for (const rx of state.data.meta.receivers) {
       L.marker([rx.lat, rx.lon], {
@@ -65,8 +69,10 @@
     for (const r of live) {
       const c = cls(r.trust);
       const attacked = state.truth && r.ev >= 0;
-      const html = `<div class="ac-icon ${attacked ? "ac-truth" : ""}">${planeSvg(COLORS[c], r.trk)}
-        <span class="ac-label">${callsign(r.icao)}${r.key.endsWith("*") ? "′" : ""}</span></div>`;
+      // Label only aircraft worth reading about, to keep the busy Paris area legible.
+      const showLabel = r.trust < 70 || state.selected === r.icao || attacked;
+      const label = showLabel ? `<span class="ac-label">${callsign(r.icao)}${r.key.endsWith("*") ? "′" : ""}</span>` : "";
+      const html = `<div class="ac-icon ${attacked ? "ac-truth" : ""}">${planeSvg(COLORS[c], r.trk)}${label}</div>`;
       let m = state.markers.get(r.key);
       const icon = L.divIcon({ className: "", html, iconSize: [22, 22], iconAnchor: [11, 11] });
       if (!m) {
