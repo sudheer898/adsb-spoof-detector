@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Unit + end-to-end tests
+        run: python -m pytest -q
+      - name: Benchmark (10 test scenarios x 3 modes)
+        run: python -m adsb_guard benchmark -n 10
+      - name: Fused detector must keep >= 95% event recall
+        run: |
+          python - <<'PY'
+          import json, sys
+          b = json.load(open("results/benchmark.json"))["fused"]
+          print(b)
+          sys.exit(0 if b["event_recall"] >= 0.95 else 1)
+          PY
